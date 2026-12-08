@@ -1,5 +1,5 @@
 """Wire publication, operator review and online evidence retrieval."""
-from . import decisions, journal, postings, semantics, withdrawals
+from . import decisions, journal, merger, postings, semantics, withdrawals
 
 
 def configure(db):
@@ -7,9 +7,11 @@ def configure(db):
     postings.setup(db)
     withdrawals.setup(db)
     decisions.setup(db)
+    merger.setup(db)
 
 
 def publish(db, data):
+    merger.ensure_unmerged(db, data.get('packet'))
     return journal.activate(db, data, postings.materialize)
 
 
@@ -20,6 +22,8 @@ def restore(db, data):
 ACTIONS = {
     'stage-cargo-circular': journal.stage,
     'publish-cargo-circular': publish,
+    'merge-cargo-circulars': merger.merge,
+    'show-merge-decision': merger.decision_report,
     'restore-cargo-circular': restore,
     'interpret-cargo-quantity': decisions.live_search,
     'capture-declaration-query': decisions.capture,

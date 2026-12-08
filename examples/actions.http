@@ -92,3 +92,89 @@ Content-Type: application/json
   "basis": "net",
   "equipment": "reefer"
 }
+
+###
+
+# 5. Expected HTTP 200（暂存先核对的一票补正）
+POST {{base}}/v1/actions/stage-cargo-circular
+Content-Type: application/json
+
+{
+  "packet": "carrier-correction",
+  "source": "Carrier notice C-17",
+  "entries": [
+    {
+      "id": "reefer-mass",
+      "alias": "MT",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": ["reefer"],
+      "factor": "1000",
+      "maximum": "22000",
+      "line_kind": "manifest",
+      "citation": "Carrier notice C-17"
+    }
+  ]
+}
+
+###
+
+# 6. Expected HTTP 200（暂存后到的一票补正）
+POST {{base}}/v1/actions/stage-cargo-circular
+Content-Type: application/json
+
+{
+  "packet": "pier-correction",
+  "source": "Pier amendment P-9",
+  "entries": [
+    {
+      "id": "reefer-mass",
+      "alias": "MT",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": ["reefer"],
+      "factor": "1016",
+      "maximum": "22000",
+      "line_kind": "manifest",
+      "citation": "Pier amendment P-9"
+    }
+  ]
+}
+
+###
+
+# 7. Expected HTTP 409（冲突行必须显式指定采用来源）
+POST {{base}}/v1/actions/merge-cargo-circulars
+Content-Type: application/json
+
+{
+  "merge": "merge-c17-p9",
+  "packets": ["carrier-correction", "pier-correction"],
+  "expected_version": 1
+}
+
+###
+
+# 8. Expected HTTP 200（合并两票，采用先核对的 1000）
+POST {{base}}/v1/actions/merge-cargo-circulars
+Content-Type: application/json
+
+{
+  "merge": "merge-c17-p9",
+  "packets": ["carrier-correction", "pier-correction"],
+  "resolutions": {
+    "reefer-mass": "carrier-correction"
+  },
+  "expected_version": 1,
+  "reason": "Adopt the verified carrier factor for the shared reefer alias"
+}
+
+###
+
+# 9. Expected HTTP 200（回读采用与搁置的去向）
+POST {{base}}/v1/actions/show-merge-decision
+Content-Type: application/json
+
+{
+  "merge": "merge-c17-p9"
+}

@@ -1,0 +1,327 @@
+[
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "first-issue",
+      "source": "North pier circular 41",
+      "entries": [
+        {
+          "id": "reefer-mass",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "24000",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular 41"
+        },
+        {
+          "id": "reefer-volume",
+          "alias": "MT",
+          "dimension": "volume",
+          "basis": "nominal",
+          "equipment": ["reefer"],
+          "factor": "1",
+          "maximum": "70",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular 41"
+        },
+        {
+          "id": "gp20-mass",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["gp20"],
+          "factor": "1000",
+          "maximum": "28200",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular 41"
+        }
+      ]
+    },
+    "expect": {
+      "packet": "first-issue",
+      "accepted": 3,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {
+      "packet": "first-issue",
+      "expected_version": 0
+    },
+    "expect": {
+      "version": 1,
+      "record_count": 3
+    }
+  },
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "carrier-correction",
+      "source": "Carrier notice C-17",
+      "entries": [
+        {
+          "id": "reefer-mass",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "22000",
+          "line_kind": "manifest",
+          "citation": "Carrier notice C-17"
+        },
+        {
+          "id": "hc40-mass",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["hc40"],
+          "factor": "1000",
+          "maximum": "26500",
+          "line_kind": "manifest",
+          "citation": "Carrier notice C-17"
+        }
+      ]
+    },
+    "expect": {
+      "packet": "carrier-correction",
+      "accepted": 2,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "pier-correction",
+      "source": "Pier amendment P-9",
+      "entries": [
+        {
+          "id": "reefer-mass",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1016",
+          "maximum": "22000",
+          "line_kind": "manifest",
+          "citation": "Pier amendment P-9"
+        },
+        {
+          "id": "reefer-volume",
+          "alias": "MT",
+          "dimension": "volume",
+          "basis": "nominal",
+          "equipment": ["reefer"],
+          "factor": "1",
+          "maximum": "75",
+          "line_kind": "manifest",
+          "citation": "Pier amendment P-9"
+        }
+      ]
+    },
+    "expect": {
+      "packet": "pier-correction",
+      "accepted": 2,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "merge-cargo-circulars",
+    "data": {
+      "merge": "merge-c17-p9",
+      "packets": ["carrier-correction", "pier-correction"],
+      "expected_version": 1
+    },
+    "error": 409
+  },
+  {
+    "action": "merge-cargo-circulars",
+    "data": {
+      "merge": "merge-c17-p9",
+      "packets": ["carrier-correction", "pier-correction"],
+      "resolutions": {
+        "reefer-mass": "carrier-correction"
+      },
+      "expected_version": 1,
+      "reason": "Adopt the verified carrier factor for the shared reefer alias"
+    },
+    "expect": {
+      "merge": "merge-c17-p9",
+      "version": 2,
+      "previous_version": 1,
+      "record_count": 4,
+      "created": true,
+      "adopted": [{"record": "reefer-mass", "packet": "carrier-correction"}],
+      "shelved": [{"record": "reefer-mass", "packet": "pier-correction"}],
+      "changes": {"inserted": 1, "updated": 2, "withdrawn": 0, "unchanged": 0}
+    }
+  },
+  {
+    "action": "merge-cargo-circulars",
+    "data": {
+      "merge": "merge-c17-p9",
+      "packets": ["carrier-correction", "pier-correction"],
+      "resolutions": {
+        "reefer-mass": "carrier-correction"
+      },
+      "expected_version": 1,
+      "reason": "Adopt the verified carrier factor for the shared reefer alias"
+    },
+    "expect": {
+      "merge": "merge-c17-p9",
+      "version": 2,
+      "created": false
+    }
+  },
+  {
+    "action": "publication-history",
+    "data": {},
+    "expect": {
+      "live_version": 2
+    }
+  },
+  {
+    "action": "interpret-cargo-quantity",
+    "data": {
+      "quantity": "２，５ ＭＴ",
+      "decimal_mark": ",",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": "reefer"
+    },
+    "expect": {
+      "outcome": "declaration_unit_verified",
+      "match_ids": ["reefer-mass"],
+      "matches": [
+        {
+          "id": "reefer-mass",
+          "source_packet": "carrier-correction",
+          "first_version": 2,
+          "alias": "mt",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "22000",
+          "line_kind": "manifest",
+          "citation": "Carrier notice C-17",
+          "converted": "2500",
+          "unit": "kg",
+          "reason": null,
+          "warnings": []
+        }
+      ]
+    }
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {
+      "packet": "carrier-correction",
+      "expected_version": 2
+    },
+    "error": 409
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {
+      "packet": "pier-correction",
+      "expected_version": 2
+    },
+    "error": 409
+  },
+  {
+    "action": "show-merge-decision",
+    "data": {
+      "merge": "merge-c17-p9"
+    },
+    "expect": {
+      "merge": "merge-c17-p9",
+      "version": 2,
+      "packets": ["carrier-correction", "pier-correction"],
+      "adopted": [{"record": "reefer-mass", "packet": "carrier-correction"}],
+      "shelved": [{"record": "reefer-mass", "packet": "pier-correction"}]
+    }
+  },
+  {
+    "action": "compare-publications",
+    "data": {
+      "previous": 1,
+      "version": 2
+    },
+    "expect": {
+      "difference": [
+        {"record": "hc40-mass", "operation": "inserted"},
+        {"record": "reefer-mass", "operation": "updated"},
+        {"record": "reefer-volume", "operation": "updated"}
+      ]
+    }
+  },
+  {
+    "action": "browse-publication",
+    "data": {
+      "version": 2,
+      "limit": 4
+    },
+    "expect": {
+      "next_after": null,
+      "records": [
+        {
+          "id": "gp20-mass",
+          "source_packet": "first-issue",
+          "first_version": 1,
+          "alias": "mt",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["gp20"],
+          "factor": "1000",
+          "maximum": "28200",
+          "line_kind": "manifest",
+          "citation": "North pier notation circular 41"
+        },
+        {
+          "id": "hc40-mass",
+          "source_packet": "carrier-correction",
+          "first_version": 2,
+          "alias": "mt",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["hc40"],
+          "factor": "1000",
+          "maximum": "26500",
+          "line_kind": "manifest",
+          "citation": "Carrier notice C-17"
+        },
+        {
+          "id": "reefer-mass",
+          "source_packet": "carrier-correction",
+          "first_version": 2,
+          "alias": "mt",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "22000",
+          "line_kind": "manifest",
+          "citation": "Carrier notice C-17"
+        },
+        {
+          "id": "reefer-volume",
+          "source_packet": "pier-correction",
+          "first_version": 2,
+          "alias": "mt",
+          "dimension": "volume",
+          "basis": "nominal",
+          "equipment": ["reefer"],
+          "factor": "1",
+          "maximum": "75",
+          "line_kind": "manifest",
+          "citation": "Pier amendment P-9"
+        }
+      ]
+    }
+  }
+]

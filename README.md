@@ -44,6 +44,7 @@ service/             业务服务包
   domain/           持久化业务状态、约束和计算
     decisions.py       Capture the operator's observed result and safely replay current evidence.
     journal.py         Prepare evidence packets and append immutable publication events.
+    merger.py          Merge two staged correction packets into one audited publication.
     postings.py        Build structured posting keys incrementally from admitted evidence mutations.
     semantics.py       Interpret cargo line quantities by equipment, dimensions and unit regulation.
     withdrawals.py     Maintain corrective incident overlays separately from immutable releases.

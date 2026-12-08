@@ -74,6 +74,20 @@ def materialize(db, version, previous, packet, restored):
     return {'record_count': count, 'changes': changes}
 
 
+def materialize_merged(db, version, previous, entries):
+    clone(db, version, previous)
+    changes = {key: 0 for key in ('inserted', 'updated', 'withdrawn', 'unchanged')}
+    for record, operation, payload, source in entries:
+        change = apply(db, version, source, (record, operation, payload))
+        changes[change] += 1
+    if changes['unchanged'] and sum(changes.values()) == changes['unchanged']:
+        raise ServiceError(409, 'no_effect', 'This merge would not change the published index')
+    count = db.execute('SELECT count(*) FROM published_record WHERE version=?', (version,)).fetchone()[0]
+    if count > 4000:
+        raise ServiceError(422, 'index_capacity', 'Split the source scope before publishing')
+    return {'record_count': count, 'changes': changes}
+
+
 def hits(rows):
     return [Hit(row['record'], row['packet'], row['origin'], json.loads(row['payload'])) for row in rows]
 
